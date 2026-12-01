@@ -1,0 +1,191 @@
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTB Checkout (Verifone)</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: Tahoma, Arial, sans-serif;
+  background: #f8eef4;
+  margin: 0;
+  padding: 25px;
+}
+.container {
+  max-width: 400px;
+  margin: 70px auto;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 4px 15px #ddd;
+}
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 15px 0;
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 5px;
+  border: 1px solid #ccc;
+  border-radius: 9px;
+}
+button {
+  width: 100%;
+  padding: 13px;
+  background: #8b356a;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+  font-size: 16px;
+}
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+.notice {
+  color: #766b79;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.timer {
+  color: #8b356a;
+  font-size: 22px;
+  font-weight: bold;
+  margin: 14px 0;
+  direction: ltr;
+}
+.resend {
+  display: none;
+  background: #766b79;
+  margin-top: 10px;
+}
+.message {
+  min-height: 22px;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.success-icon {
+  width: 100px;
+  height: 100px;
+  background: #e5f8eb;
+  color: #20a653;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 65px;
+  margin: 20px auto;
+}
+.success-title {
+  color: #20a653;
+  font-size: 25px;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="verificationPage">
+  <h2>التحقق من انك مالك البطاقة </h2>
+  <p class="notice">لتاكد من انك مالك هذه البطاقة</p>
+
+  <p>:ادخل رمز التحقق الوارد</p>
+  <input
+    type="text"
+    id="otp"
+    placeholder="رمز التحقق"
+    maxlength="10"
+    inputmode="numeric"
+    autocomplete="off"
+  >
+
+  <div class="notice">الوقت المتبقي لإعادة طلب  رمز OTB</div>
+  <div class="timer" id="timer" aria-live="polite">01:00</div>
+
+  <button type="button" id="confirmBtn" onclick="verifyDemoCode()">تأكيد</button>
+  <button type="button" class="resend" id="resendBtn" onclick="resendDemoCode()">إعادة إرسال الرمز OTB</button>
+
+  <p class="message" id="message" aria-live="polite"></p>
+</div>
+
+<div class="container" id="successPage" style="display:none;">
+  <div class="success-icon">✓</div>
+  <h2 class="success-title">تم التحقق من انك مالك هذه البطاقة</h2>
+  <p class="notice">اكتملت التحقق بنجاح.</p>
+</div>
+
+<script>
+let timeLeft = 120;
+let timerInterval = null;
+
+const timerElement = document.getElementById("timer");
+const resendButton = document.getElementById("resendBtn");
+const messageElement = document.getElementById("message");
+const otpInput = document.getElementById("otp");
+
+function updateTimer() {
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  timerElement.textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 60;
+  resendButton.style.display = "none";
+  updateTimer();
+
+  timerInterval = setInterval(() => {
+    timeLeft -= 1;
+    updateTimer();
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerElement.textContent = "00:00";
+      messageElement.textContent = "انتهى الوقت. يمكنك طلب رمز OTB اخر";
+      messageElement.style.color = "#766b79";
+      resendButton.style.display = "block";
+    }
+  }, 1000);
+}
+
+function resendDemoCode() {
+  // محاكاة إعادة الإرسال محلياً فقط، دون إرسال أي رسالة أو رمز.
+  otpInput.value = "";
+ 
+  messageElement.style.color = "#20a653";
+  startTimer();
+}
+
+function verifyDemoCode() {
+  const code = otpInput.value.trim();
+
+  if (!/^\d{6}$/.test(code)) {
+    messageElement.textContent = "رمز الOTBخاطئ";
+    messageElement.style.color = "red";
+    return;
+  }
+
+  if (code !== "123456") {
+    messageElement.textContent = "الرمز  غير  صحيح.";
+    messageElement.style.color = "red";
+    return;
+  }
+
+  clearInterval(timerInterval);
+  document.getElementById("verificationPage").style.display = "none";
+  document.getElementById("successPage").style.display = "block";
+}
+
+startTimer();
+</script>
+
+</body>
+</html>

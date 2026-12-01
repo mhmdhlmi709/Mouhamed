@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر لأجهزة التدليك والملزمات الجنسية</title>
+<style>
+:root{--ink:#241b2b;--muted:#766b79;--accent:#8b356a;--soft:#f8eef4;--line:#eadde6;--bg:#fffafd}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.wrap{max-width:1180px;margin:auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:1.35rem;color:var(--accent)}.brand small{display:block;font-size:.75rem;color:var(--muted);font-weight:400;margin-top:4px}
+button,.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--accent);color:white;font-weight:bold;cursor:pointer}
+.hero{margin:22px 0;padding:30px;border-radius:22px;background:linear-gradient(120deg,#f5e4ee,#fff5fa);display:flex;justify-content:space-between;gap:20px;align-items:center}
+.hero h1{margin:0 0 10px;font-size:clamp(1.5rem,4vw,2.4rem)}.hero p{color:var(--muted);margin:0;line-height:1.8}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.filters button{background:white;color:var(--accent);border:1px solid var(--line)}.filters button.active{background:var(--accent);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.photo{height:190px;background:#fbf4f8;display:flex;align-items:center;justify-content:center;color:#b39aaa;font-size:.9rem}
+.photo img{width:100%;height:100%;object-fit:contain;padding:12px}
+.body{padding:15px;display:flex;flex-direction:column;flex:1}.category{font-size:.75rem;color:var(--accent);margin-bottom:7px}.body h3{margin:0 0 8px;font-size:1.05rem}.desc{color:var(--muted);font-size:.88rem;line-height:1.7;flex:1}.price{font-weight:800;margin:12px 0;color:var(--accent)}
+.cart-panel{margin:24px 0;background:white;border:1px solid var(--line);border-radius:18px;padding:18px}
+.cart-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.cart-row button{padding:4px 10px;background:#eee;color:#333}.cart-total{font-weight:800;font-size:1.15rem;margin:15px 0}
+.checkout{max-width:450px;margin:20px auto;padding:20px;border-radius:12px;background:#fff}
+.checkout input{width:100%;box-sizing:border-box;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:7px}
+.centered-input{text-align:center;display:block;width:100%}
+.checkout button{width:100%;padding:14px;background:#168653;color:white;border:0;border-radius:7px;cursor:pointer}
+footer{text-align:center;color:var(--muted);padding:30px 15px;font-size:.85rem}
+@media(max-width:600px){.hero{padding:22px;flex-direction:column;align-items:flex-start}.wrap{padding:12px}}
+</style>
+</head>
+<body>
+<header>
+    <div class="wrap top">
+        <div class="brand">متجر للمنتجات الجنسية <small>منتجات العناية والرفاه للبالغين +18</small></div>
+        <button onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">السلة (<span id="count">0</span>)</button>
+    </div>
+</header>
+
+<main class="wrap">
+    <section class="hero">
+        <div>
+            <h1>تصفح عبر الموقع للمنتجات الجنسية واجهزة التدليك</h1>
+            <p>يوجد خدمة توصيل مجانية في جميع أنحاء المملكة العربية السعودية.</p>
+        </div>
+        <strong>تصفح المنتجات ←</strong>
+    </section>
+
+    <div class="filters" id="filters"></div>
+    <section class="grid" id="products"></section>
+
+    <section class="cart-panel" id="cart">
+        <h2>سلة المشتريات</h2>
+        <div id="cartItems">قم بتعبئة السلة</div>
+        <div class="cart-total" id="total">الإجمالي: 0 ر.س</div>
+        
+        <h3>إتمام الطلب</h3>
+        <section class="checkout">
+            <form id="orderForm">
+                <h3>معلومات العميل</h3>
+                <input type="text" name="fullName" placeholder="الاسم الكامل" required>
+                <input type="tel" name="phone" placeholder="رقم الهاتف" required>
+                <input type="email" name="email" placeholder="البريد الإلكتروني" required>
+                <input type="text" name="city" placeholder="المدينة" required>
+                <input type="text" name="zipCode" placeholder="الرمز البريدي" required>
+                <input type="text" name="street" placeholder="عنوان الشارع" required>
+                <input type="text" name="apartment" placeholder="رقم الشقة" required>
+                
+                <button type="submit">Checkout (Verifone)</button>
+            </form>
+            <p id="msg" style="margin-top: 10px; color: green; font-weight: bold;"></p>
+        </section>
+    </section>
+</main>
+
+<footer>جميع الحقوق محفوظة</footer>
+
+<script>
+const products = [
+    {id:1,name:"حبوب سياليس (Cialis 20 mg)",cat:"مخصص لضعف الأنتصاب",price:89.0,img:"A.jpg.JPEG",desc:"دواء يحتوي على تادالافيل، ويُستخدم لحالات محددة تحت إشراف طبي. يتطلب التحقق من الوصفة قبل أستخدام الكورس."},
+    {id:2,name:"حبوب فياجرا (Viagra 100 mg)",cat:"مخصص لضعف الأنتصاب",price:59,img:"B.jpg.JPEG",desc:"دواء يحتوي على سيلدينافيل. يُستخدم وفق تقييم طبي، وقد يتفاعل مع أدوية أخرى؛ يُصرف من جهة مرخصة."},
+    {id:3,name:"حبوب سنافي (Snafi 20 mg)",cat:"الأدوية والمقويات الطبية",price:89,img:"C.jpg.JPEG",desc:"منتج دوائي يحتوي على تادالافيل بحسب العبوة. يلزم أخده قبل العلاقة بساعتين لتفاعل."},
+    {id:4,name:"حبوب لجام (Lejam 60 mg)",cat:"الأدوية والمقويات الطبية",price:67,img:"D.jpg.JPEG",desc:"دواء يُستخدم لعلاج حالات سرعة القذف بوصفة/تقييم وتقيم ب أفضل الكورسات لتأخير القذف."},
+    {id:5,name:"حبوب هيروكس (Heroox 20 mg)",cat:"الأدوية والمقويات الطبية",price:80,img:"E.jpg.JPEG",desc:"منتج دوائي يتطلب التحقق من المادة الفعالة والمصدر المرخص واستشارة مختص قبل الاستخدام."},
+    {id:6,name:"جل ديوركس الكلاسيكي المائي (Durex Play Feel)",cat:"المزلقات والجل الحميمي",price:55,img:"F.jpg.JPEG",desc:"مزلق مائي يساعد على تقليل الاحتكاك. اتبع تعليمات العبوة وتحقق من التوافق مع وسائل الحماية."},
+    {id:7,name:"مزلق بنكهات مشكلة (Soma / Durex Flavors)",cat:"المزلقات والجل الحميمي",price:35,img:"G.jpg.JPEG",desc:"مزلق مائي بنكهات متنوعة. راجع مكونات المنتج وتعليمات الاستخدام على العبوة."},
+    {id:8,name:"جل هيمكولين للمساج (Himcolin Gel)",cat:"المزلقات والجل الحميمي",price:20,img:"H.jpg.JPEG",desc:"جل موضعي؛ تحقق من مكوناته وملاءمته واستشر مختصاً عند الحاجة."},
+    {id:9,name:"واقي ديوركس لمتعة أطول (Durex Extended)",cat:"الواقيات ومأخرات القذف",price:85,img:"I.jpg.JPEG",desc:"واقي ذكري مع مادة مخدرة موضعية بحسب المنتج. اتبع تعليمات العبوة لتجنب التحسس أو انتقال المادة."},
+    {id:10,name:"بخاخ تأخير القذف الموضعي (Delay Spray)",cat:"الواقيات ومأخرات القذف",price:95,img:"J.jpg.JPEG",desc:"منتج موضعي لتقليل الحساسية. يجب اتباع تعليمات العبوة والتحذيرات، وتجنب الاستخدام عند التحسس."},
+    {id:11,name:"واقيات أنجوي بنكهات وتصميم منقط (Enjoy Condoms)",cat:"الواقيات ومأخرات القذف",price:15,img:"K.jpg.JPEG",desc:"واقيات شخصية؛ تحقق من تاريخ الصلاحية وسلامة العبوة واتبع تعليمات الاستخدام."},
+    {id:12,name:"العسل الملكي الماليزي (Royal Honey)",cat:"المنتجات الزوجية والمكملات",price:120,img:"L.jpg.JPEG",desc:"مكمل غذائي معروض بوصفه عسلًا مدعمًا. تحقق من المصدر والمكونات؛ لا تعتمد عليه لعلاج حالة طبية."},
+    {id:13,name:"الخاتم الهزاز الزوجي (Vibrating Ring)",cat:"المنتجات الزوجية والمكملات",price:65,img:"M.jpg.JPEG",desc:"ملحق سيليكون قابل للاستخدام وفق إرشادات الشركة المصنّعة. توقف عن الاستخدام عند الشعور بالألم."},
+    {id:14,name:"كريم تضييق وشد المنطقة للسيدات (Tightening Cream)",cat:"المنتجات الزوجية والمكملات",price:110,img:"N.jpg.JPEG",desc:"كريم موضعي للعناية؛ راجع المكونات واختبر الحساسية، ولا تستخدمه داخليًا إلا إذا نصت العبوة على ذلك."},
+    {id:15,name:"منتج عناية زوجية إضافي",cat:"عطور نسائية",price:49,img:"O.jpg.JPEG",desc:"رائحة وجذاب لزوج."},
+    { id: 16, name: "عطر شانيل نو 5 - 100 مل", cat: "عطور عالمية", price: 650.00, img: "16.jpg.JPEG", desc: "عطر كلاسيكي أيقوني بنفحات الزهور والألدهيدات." },
+    { id: 17, name: "عطر ديور سوفاج - 100 مل", cat: "عطور رجالية", price: 580.00, img: "17.jpg.JPEG", desc: "عطر منعش وغني بلمسات البرغموت والخشب." },
+    { id: 18, name: "عطر بلاك أوبيوم من إيف سان لوران - 90 مل", cat: "عطور نسائية", price: 590.00, img: "18.jpg.JPEG", desc: "عطر شرقي جذاب يجمع بين القهوة والفانيليا." },
+    { id: 19, name: "عطر جادور من ديور - 100 مل", cat: "عطور نسائية", price: 620.00, img: "19.jpg.JPEG", desc: "باقة زهرية فاخرة ومشرقة من الإيلنغ والورد." },
+    { id: 20, name: "عطر بلو دي شانيل - 100 مل", cat: "عطور رجالية", price: 610.00, img: "20.jpg.JPEG", desc: "عطر عطري خشبي يعبر عن الحرية والثقة." },
+    { id: 21, name: "عطر لا في إي بيل من لانكوم - 75 مل", cat: "عطور نسائية", price: 530.00, img: "21.jpg.JPEG", desc: "عطر السعادة المكون من زهور السوسن والباتشولي." },
+    { id: 22, name: "عطر مونت بلانك ليجند - 100 مل", cat: "عطور رجالية", price: 320.00, img: "22.jpg.JPEG", desc: "عطر كلاسيكي عصري يناسب الرجل الواثق والجذاب." },
+    { id: 23, name: "عطر فرزاري إيروس - 100 مل", cat: "عطور رجالية", price: 410.00, img: "23.jpg.JPEG", desc: "عطر يفيض بالحيوية والجاذبية مع النعناع والتفاح." },
+    { id: 24, name: "عطر توم فورد عود وود - 50 مل", cat: "عطور النيش", price: 1150.00, img: "24.jpg.JPEG", desc: "توليفة غنية من خشب العود الثمين والتوابل." },
+    { id: 25, name: "عطر كارولينا هيريرا جود جيرل - 80 مل", cat: "عطور نسائية", price: 540.00, img: "25.jpg.JPEG", desc: "عطر بتركيبة جريئة ومبتكرة من التونبا والياسمين." },
+    { id: 26, name: "عطر باكو رابان ون مليون - 100 مل", cat: "عطور رجالية", price: 430.00, img: "26.jpg.JPEG", desc: "عطر مميز برائحة الجلود واليوسفي الأحمر." },
+    { id: 27, name: "عطر جورجيو أرماني أكوا دي جيو - 100 مل", cat: "عطور رجالية", price: 480.00, img: "27.jpg.JPEG", desc: "عطر مائي منعش يستحضر نسمات البحر الأبيض المتوسط." },
+    { id: 28, name: "عطر بربري هير - 100 مل", cat: "عطور نسائية", price: 460.00, img: "28.jpg.JPEG", desc: "عطر برائحة الفواكه والزهور مع لمسة عصرية بريطانية." },
+    { id: 29, name: "عطر برادا بارادوكس - 90 مل", cat: "عطور نسائية", price: 570.00, img: "29.jpg.JPEG", desc: "عطر زهري يعيد ابتكار النضارة من خلال زهر البرتقال." },
+    { id: 30, name: "عطر دافيدوف كول ووتر - 125 مل", cat: "عطور رجالية", price: 210.00, img: "30.jpg.JPEG", desc: "عطر الانتعاش المطلق للرجل الكلاسيكي." },
+   { id: 31, name: "مسدس مساج العضلات العميق الاحترافي", cat: "أجهزة مساج", price: 240.00, img: "31.WEBP", desc: "جهاز تدليك بالاهتزاز العميق مع 6 رؤوس قابلة للتبديل لتخفيف آلام العضلات وتنشيط الدورة الدموية." },
+
+{ id: 32, name: "وسادة مساج الرقبة والكتفين شياتسو مع تسخين", cat: "أجهزة مساج", price: 165.00, img: "32.WEBP", desc: "وسادة تدليك ثلاثية الأبعاد مزودة بخاصية التسخين بالأشعة تحت الحمراء لإرخاء عضلات الرقبة والظهر." },
+
+{ id: 33, name: "جهاز مساج القدمين الكهربائي بالضغط الهوائي", cat: "أجهزة مساج", price: 380.00, img: "33.WEBP", desc: "تدليك شامل لباطن القدم والكاحل بتقنية الضغط الهوائي والتدفئة لتخفيف إجهاد الوقوف الطويل." },
+
+{ id: 34, name: "حزام مساج وتدفئة أسفل الظهر والبطن", cat: "أجهزة مساج", price: 145.00, img: "34.WEBP", desc: "حزام مريح يجمع بين الاهتزاز اللطيف والتدفئة السريعة لتخفيف آلام أسفل الظهر والتشنجات." },
+
+{ id: 35, name: "جهاز مساج الرأس وفروة الرأس اللاسلكي", cat: "أجهزة مساج", price: 110.00, img: "35.WEBP", desc: "رؤوس سيليكون ناعمة مقاومة للماء لتدليك فروة الرأس وتخفيف التوتر وتحفيز بصيلات الشعر." },
+
+{ id: 36, name: "قناع مساج العينين الذكي بالبلوتوث والتدفئة", cat: "أجهزة مساج", price: 195.00, img: "36.WEBP", desc: "يخفف إجهاد العينين والصداع الناتج عن الشاشات عبر ضغط الهواء اللطيف والكمادات الدافئة." },
+
+{ id: 37, name: "جهاز مساج الوجه والرقبة لشد البشرة (غوا شا كهربائي)", cat: "أجهزة مساج", price: 95.00, img: "37.WEBP", desc: "أداة تجميلية بالاهتزاز الصوتي والحرارة الدافئة لتعزيز امتصاص السيروم وتحفيز الكولاجين." },
+
+{ id: 38, name: "مرتبة مساج للجسم كامل قابلة للطي", cat: "أجهزة مساج", price: 320.00, img: "38.WEBP", desc: "تحتوي على 10 محركات اهتزاز موزعة على الرقبة والظهر والوركين والساقين مع وسائد تدفئة." },
+
+{ id: 39, name: "جهاز مساج السيلوليت ونحت الجسم المحمول", cat: "أجهزة مساج", price: 175.00, img: "39.WEBP", desc: "جهاز تدليك دوراني يساعد على تنعيم البشرة وتنشيط التصريف اللمفاوي وتقليل مظهر السيلوليت." },
+
+{ id: 40, name: "مسدس مساج ميني صغير الحجم للسفر", cat: "أجهزة مساج", price: 130.00, img: "40.WEBP", desc: "تصميم خفيف الوزن بحجم الجيب مع بطارية تدوم طويلاً، مثالي للنادي الرياضي والسفر." },
+
+{ id: 41, name: "جهاز مساج الركبة والمفاصل بالليزر والتدفئة", cat: "أجهزة مساج", price: 260.00, img: "41.WEBP", desc: "مصمم خصيصاً لتخفيف تيبس وآلام الركبة باستخدام الاهتزاز والحرارة الموجهة." },
+
+{ id: 42, name: "عصا مساج الظهر المزدوجة بالاهتزاز القوي", cat: "أجهزة مساج", price: 150.00, img: "42.WEBP", desc: "مقبض طويل للوصول إلى منتصف وأسفل الظهر بسهولة مع مستويات سرعة متعددة." },
+
+{ id: 43, name: "جهاز مساج اليدين والأصابع اللاسلكي", cat: "أجهزة مساج", price: 210.00, img: "43.WEBP", desc: "تدليك نقطي وضغط هوائي دافئ لإراحة اليدين المجهدتين من الكتابة واستخدام الهاتف." },
+
+{ id: 44, name: "جهاز مساج الكتف والرقبة بتقنية النبضات الكهربائية (TENS)", cat: "أجهزة مساج", price: 120.00, img: "44.WEBP", desc: "تصميم خفيف على شكل حرف U يرسل نبضات لطيفة وحرارة مريحة لتفكيك عقد العضلات." },
+
+{ id: 45, name: "حوض مساج القدمين بالفقاعات والماء الدافئ", cat: "أجهزة مساج", price: 290.00, img: "45.WEBP", desc: "حوض سبا منزلي مزود ببكرات تدليك سفلية وفقاعات هواء وتسخين ذاتي للمياه."  },
+    { id: 46, name: "جهاز تدليك LELO Sona 2 Cruise", cat: "أجهزة المتعة والإثارة", price: 550.00, img: "46.WEBP", desc: "جهاز تحفيز بتقنية الموجات الصوتية مع مستشعر Cruise Control للحفاظ على ثبات القوة." },
+    { id: 47, name: "جهاز LELO Enigma المزود بتقنية التحفيز المزدوج", cat: "أجهزة المتعة والإثارة", price: 690.00, img: "47.WEBP", desc: "يجمع بين الموجات الصوتية والاهتزازات العميقة بتصميم سيليكون فائق النعومة ومقاوم للماء." },
+    { id: 48, name: "جهاز تدليك LELO Soraya 2 الفاخر", cat: "أجهزة المتعة والإثارة", price: 720.00, img: "48.WEBP", desc: "تصميم مزدوج المحركات قابل للتكيف مع انحناءات الجسم بـ 12 نمط اهتزاز مختلف." },
+    { id: 49, name: "جهاز LELO Hugo للتحفيز العميق مع جهاز تحكم", cat: "أجهزة المتعة والإثارة", price: 750.00, img: "49.WEBP", desc: "مزود بمحركين قويين وجهاز تحكم عن بعد لاسلكي يستجيب للحركة لتجربة مخصصة." },
+    { id: 50, name: "حلقة LELO Tor 2 الزوجية القابلة للشحن", cat: "أجهزة المتعة والإثارة", price: 480.00, img: "50.WEBP", desc: "حلقة زوجية مرنة مصنوعة من السيليكون الطبي المقاوم للماء مع 6 أوضاع اهتزاز." },
+    { id: 51, name: "جهاز LELO Smart Wand 2 Large للمساج الكامل", cat: "أجهزة المتعة والإثارة", price: 680.00, img: "51.WEBP", desc: "عصا تدليك لاسلكية فائقة القوة لتخفيف التوتر وتحفيز الجسم بالكامل مع بطارية طويلة الأمد." },
+    { id: 52, name: "جهاز LELO Gigi 2 ذو الرأس المسطح", cat: "أجهزة المتعة والإثارة", price: 520.00, img: "52.WEBP", desc: "تصميم انسيابي برأس مسطح لتوجيه الاهتزازات بدقة عالية مع 8 إعدادات مختلفة." },
+    { id: 53, name: "جهاز LELO Ina Wave 2 بتقنية الحركة التموجية", cat: "أجهزة المتعة والإثارة", price: 710.00, img: "53.WEBP", desc: "يحاكي حركة التدليك الطبيعية بانسيابية عالية ومقاومة كاملة للماء." },
+    { id: 54, name: "كرات LELO Luna Beads لتقوية عضلات الحوض", cat: "أجهزة المتعة والإثارة", price: 290.00, img: "54.WEBP", desc: "مجموعة تمارين كيجل بأوزان قابلة للتبديل لتحسين المرونة والقوة العضلية." },
+    { id: 55, name: "جهاز LELO Ida Wave المزدوج مع جهاز تحكم", cat: "أجهزة المتعة والإثارة", price: 740.00, img: "55.WEBP", desc: "تصميم دوار ومتموج يمكن التحكم به عن بعد أو عبر تطبيق الهاتف الذكي." },
+    { id: 56, name: "جهاز LELO Loki Wave للتدليك الموجه", cat: "أجهزة المتعة والإثارة", price: 670.00, img: "56.WEBP", desc: "مزود بتقنية WaveMotion لتركيز الاهتزازات العميقة مع مقبض مريح للتحكم." },
+    { id: 57, name: "جهاز LELO Ora 3 بتقنية النبضات اللطيفة", cat: "أجهزة المتعة والإثارة", price: 590.00, img: "57.WEBP", desc: "مصمم بتقنية محاكاة اللمس اللطيف مع 12 نمطاً متدرجاً من الاهتزازات الهادئة." },
+    { id: 58, name: "جهاز LELO F1S V2 الذكي للرجال", cat: "أجهزة المتعة والإثارة", price: 650.00, img: "58.WEBP", desc: "مزود بمحركين وتقنية SenSonic مع مستشعرات ذكية وتطبيق مخصص للتحكم." },
+    { id: 59, name: "حلقة LELO Hula Beads الذكية للتمارين والتحفيز", cat: "أجهزة المتعة والإثارة", price: 460.00, img: "59.WEBP", desc: "جهاز لاسلكي دوار مع جهاز تحكم عن بعد لتقوية عضلات الحوض وزيادة الإحساس." },
+    { id: 60, name: "جهاز LELO Dot الدقيق للتحفيز النقطي", cat: "أجهزة المتعة والإثارة", price: 540.00, img: "60.WEBP", desc: "يعتمد على تقنية الاهتزاز الدائري الدقيق برأس مرن للوصول إلى نقاط محددة بدقة." },
+    { id: 76, name: "جل مرطب ديوركس بلاي الأصلي (Durex Play Original - 50 مل)", cat: "مرطبات جنسية", price: 45.00, img: "76.PNG", desc: "جل مرطب ذو قاعدة مائية لطيفة على البشرة, يقلل الاحتكاك ويمنح نعومة فائقة." },
+    { id: 77, name: "مزلق ديوركس بخلاصة الصبار الملطف (Durex Aloe Vera)", cat: "مرطبات جنسية", price: 52.00, img: "77.PNG", desc: "مرطب غني بخلاصة الألوفيرا الطبيعية لتهدئة البشرة الحساسة ومنع التهيج أثناء الاستخدام." },
+    { id: 78, name: "جل ليلو هارموني المرطب (LELO Harmony Personal Moisturizer)", cat: "مرطبات جنسية", price: 95.00, img: "78.PNG", desc: "مرطب فاخر ذو قاعدة مائية طبيعية, مصمم خصيصاً لترطيب طويل الأمد وتوافق تام مع الجسم." },
+    { id: 79, name: "مزلق ساكيو بزبدة الكاكاو العضوية (Sakiw Organic Cocoa Butter)", cat: "مرطبات جنسية", price: 60.00, img: "79.PNG", desc: "مرطب طبيعي بتركيبة ناعمة ورائحة عطرية جذابة لترطيب وتنعيم المناطق الحساسة." },
+    { id: 80, name: "مرطب كاي واي الكلاسيكي (K-Y Jelly Classic - 82 غرام)", cat: "مرطبات جنسية", price: 40.00, img: "80.PNG", desc: "المرطب الطبي الشهير ذو القاعدة المائية, آمن للاستخدام اليومي وموصى به طبياً." },
+    { id: 81, name: "مزلق أستريد بحمض الهيالورونيك (Astrid Hyaluronic Gel)", cat: "مرطبات جنسية", price: 85.00, img: "81.PNG", desc: "جل ترطيب متطور يحبس الرطوبة داخل خلايا البشرة بفضل حمض الهيالورونيك النقي." },
+    { id: 82, name: "مرطب ديوركس الدافئ (Durex Warming Lubricant)", cat: "مرطبات جنسية", price: 58.00, img: "82.PNG", desc: "جل مرطب يمنح إحساساً دافئاً عند التلامس لزيادة الراحة والمتعة الطبيعية." },
+    { id: 83, name: "مزلق بالورود الطبيعية اللطيف (Rose Soft Intimate Gel)", cat: "مرطبات جنسية", price: 65.00, img: "83.PNG", desc: "مرطب بخلاصة زهور البابونج والورد الجوري, مصمم خصيصاً لمنع الجفاف والتهيج." },
+    { id: 84, name: "جل مرطب سيليكون فائق النعومة (Silky Smooth Silicon Gel)", cat: "مرطبات جنسية", price: 90.00, img: "84.PNG", desc: "مرطب طويل الأمد ذو قاعدة سيليكونية, مقاوم للماء وممتاز للاستخدام تحت الدش." },
+    { id: 85, name: "مرطب استروقلايد السائل (Astroglide Liquid Lubricant)", cat: "مرطبات جنسية", price: 70.00, img: "85.PNG", desc: "تركيبة سائلة خفيفة للغاية تحاكي الترطيب الطبيعي للجسم وتزيل الجفاف فوراً." },
+    { id: 86, name: "جل مزلق بالفراولة المنعشة (Strawberry Splash Gel)", cat: "مرطبات جنسية", price: 48.00, img: "86.PNG", desc: "مرطب برائحة ونكهة الفراولة اللطيفة, آمن وخالٍ من السكر للاستخدام المتكرر." },
+    { id: 87, name: "مرطب بامبو الطبيعي العضوي (Bamboo Natural Soft Gel)", cat: "مرطبات جنسية", price: 75.00, img: "87.PNG", desc: "مستخلص نبات الخيزران العضوي لترطيب عميق وحماية فائقة للبشرة الحساسة." },
+    { id: 88, name: "جل مرطب بانثينول المغذي (Panthenol Care Intimate Gel)", cat: "مرطبات جنسية", price: 55.00, img: "88.PNG", desc: "مرطب غني بالبانثينول وفيتامين E لتجديد خلايا البشرة والحفاظ على مرونتها." },
+    { id: 89, name: "مزلق ديوركس بلاي بالتوت البري (Durex Play Wild Berry)", cat: "مرطبات جنسية", price: 52.00, img: "89.PNG", desc: "جل مرطب بنكهة التوت البري المنعشة, خالٍ من السكر ولا يسبب أي لزوجة مزعجة." },
+    { id: 90, name: "جل مرطب برو-كير الطبي المتطور (Pro-Care Medical Gel)", cat: "مرطبات جنسية", price: 88.00, img: "90.PNG", desc: "مرطب طبي معتمد خالٍ من العطور والبارابين, مصمم خصيصاً لأصحاب البشرة شديدة الحساسية." }
+];
+
+let cart = JSON.parse(localStorage.getItem('cart')) || {};
+let active = "الكل";
+
+const cats = ["الكل", ...new Set(products.map(p => p.cat))];
+document.getElementById('filters').innerHTML = cats.map(c => `<button class="${c === active ? 'active': ''}" onclick="filter('${c}')">${c}</button>`).join("");
+
+function filter(c) {
+    active = c;
+    document.getElementById('filters').innerHTML = cats.map(x => `<button class="${x === active ? 'active': ''}" onclick="filter('${x}')">${x}</button>`).join("");
+    renderProducts();
+}
+
+function renderProducts() {
+    document.getElementById('products').innerHTML = products.filter(p => active === "الكل" || p.cat === active).map(p => `<article class="card"><div class="photo"><img src="images/${p.img}" alt="${p.name}" onerror="this.style.display='none';this.parentElement.innerHTML='صورة ${p.img}'"/></div><div class="body"><div><div class="category">${p.cat}</div><h3>${p.name}</h3></div><div class="desc">${p.desc}</div><div class="price">${p.price} ر.س</div><button onclick="add(${p.id})">أضف إلى السلة</button></div></article>`).join("");
+}
+
+function add(id) {
+    cart[id] = (cart[id] || 0) + 1;
+    renderCart();
+}
+
+function removeMenuItem(id) {
+    if (cart[id]) {
+        cart[id]--;
+        if (cart[id] <= 0) delete cart[id];
+        renderCart();
+    }
+}
+
+function renderCart() {
+    localStorage.setItem('cart', JSON.stringify(cart));
+    let ids = Object.keys(cart);
+    document.getElementById('count').textContent = ids.reduce((s, id) => s + cart[id], 0);
+    document.getElementById('cartItems').innerHTML = ids.length ? ids.map(id => {
+        let p = products.find(x => x.id == id);
+        return `<div class="cart-row"><span>${p.name} × ${cart[id]}</span><span>${p.price * cart[id]} ر.س</span><button onclick="removeMenuItem(${id})">-</button></div>`;
+    }).join("") : "السلة فارغة حالياً.";
+    
+    let sum = ids.reduce((s, id) => s + products.find(p => p.id == id).price * cart[id], 0);
+    document.getElementById('total').textContent = "الإجمالي: " + sum + " ر.س";
+}
+
+document.getElementById('orderForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const cartIds = Object.keys(cart);
+    if (cartIds.length === 0) {
+        document.getElementById('msg').style.color = "red";
+        document.getElementById('msg').textContent = "أضف منتجاً إلى السلة أولاً!";
+        return;
+    }
+
+    const formData = new FormData(this);
+    const customerData = {};
+    formData.forEach((value, key) => {
+        customerData[key] = value;
+    });
+
+    const cartItemsDetails = cartIds.map(id => {
+        const p = products.find(x => x.id == id);
+        return {
+            name: p.name,
+            price: p.price,
+            qty: cart[id],
+            total: p.price * cart[id]
+        };
+    });
+
+    const totalAmount = cartItemsDetails.reduce((sum, item) => sum + item.total, 0);
+
+    document.getElementById('msg').style.color = "#168653";
+    document.getElementById('msg').textContent = "جاري معالجة الطلب...";
+
+    fetch('send_order.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            customer: customerData,
+            items: cartItemsDetails,
+            total: totalAmount
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && data.order_id) {
+            localStorage.setItem('current_order_id', data.order_id);
+            window.location.href = 'vio.html?order_id=' + data.order_id;
+        } else {
+            window.location.href = 'vio.html';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        window.location.href = 'vio.html';
+    });
+});
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>     
